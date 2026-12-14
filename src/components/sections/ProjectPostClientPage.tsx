@@ -4,6 +4,7 @@ import React from 'react';
 import Navbar from './Navbar';
 import Link from 'next/link';
 import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
 import Footer from './Footer';
 import { Project } from '../../utils/project';
 import { highlightCode } from '../../utils/syntaxHighlighter';
@@ -104,6 +105,7 @@ const ProjectPostClientPage = ({ post }: ProjectPostClientPageProps) => {
             {/* Markdown Body using custom renderers */}
             <div className="font-body text-lg leading-relaxed text-text">
               <ReactMarkdown
+                remarkPlugins={[remarkGfm]}
                 components={{
                   h1: ({ node, ...props }) => (
                     <h2 className="text-3xl font-bold font-cursive text-text-heading mt-8 mb-4 border-b border-dashed border-border/10 pb-2" {...props} />
@@ -121,25 +123,60 @@ const ProjectPostClientPage = ({ post }: ProjectPostClientPageProps) => {
                     <blockquote className="border-l-4 border-primary pl-4 py-2 my-6 bg-primary/5 italic font-body text-text-subheading doodle-border-sm" {...props} />
                   ),
                   ul: ({ node, ...props }) => (
-                    <ul className="list-none pl-6 my-4 flex flex-col gap-2" {...props} />
+                    <ul className="list-disc list-outside pl-6 my-4 flex flex-col gap-2 font-body text-text" {...props} />
+                  ),
+                  ol: ({ node, ...props }) => (
+                    <ol className="list-decimal list-outside pl-6 my-4 flex flex-col gap-2 font-body text-text" {...props} />
                   ),
                   li: ({ node, ...props }) => (
-                    <li className="relative font-body text-lg text-text" {...props}>
-                      <span className="absolute -left-5 text-primary text-sm select-none">✏️</span>
-                      {props.children}
-                    </li>
+                    <li className="font-body text-lg text-text leading-relaxed pl-1 [&>p]:inline [&>p]:mb-0" {...props} />
+                  ),
+                  table: ({ node, ...props }) => (
+                    <div className="my-6 w-full overflow-x-auto doodle-border-sm bg-background/60 shadow-xs">
+                      <table className="w-full border-collapse text-left text-base" {...props} />
+                    </div>
+                  ),
+                  thead: ({ node, ...props }) => (
+                    <thead className="border-b-2 border-border/20 bg-primary/10 text-text-heading font-cursive text-lg tracking-wide select-none" {...props} />
+                  ),
+                  tbody: ({ node, ...props }) => (
+                    <tbody className="divide-y divide-border/15 font-body text-text" {...props} />
+                  ),
+                  tr: ({ node, ...props }) => (
+                    <tr className="hover:bg-primary/5 transition-colors duration-150" {...props} />
+                  ),
+                  th: ({ node, ...props }) => (
+                    <th className="px-4 py-3 font-bold text-text-heading border-r border-border/20 last:border-r-0 whitespace-nowrap" {...props} />
+                  ),
+                  td: ({ node, ...props }) => (
+                    <td className="px-4 py-3 text-text border-r border-border/15 last:border-r-0 align-middle" {...props} />
+                  ),
+                  a: ({ node, href, children, ...props }: any) => (
+                    <a
+                      href={href}
+                      className="text-secondary hover:text-primary underline underline-offset-4 decoration-dashed hover:decoration-solid transition-colors"
+                      target={href?.startsWith('http') ? '_blank' : undefined}
+                      rel={href?.startsWith('http') ? 'noopener noreferrer' : undefined}
+                      {...props}
+                    >
+                      {children}
+                    </a>
+                  ),
+                  hr: ({ node, ...props }) => (
+                    <hr className="border-t-2 border-dashed border-border/15 my-8" {...props} />
                   ),
                   code: ({ node, inline, className, children, ...props }: any) => {
-                    if (inline) {
+                    const match = className?.match(/language-([\w-]+)/);
+                    const isInline = !match && !String(children).includes('\n');
+                    if (isInline) {
                       return (
-                        <code className="bg-primary/5 text-primary px-1.5 py-0.5 rounded font-vscode text-sm" {...props}>
+                        <code className="bg-primary/10 text-primary px-1.5 py-0.5 rounded font-vscode text-sm font-semibold border border-primary/20" {...props}>
                           {children}
                         </code>
                       );
                     }
-                    const match = className?.match(/language-(\w+)/);
-                    const language = match ? match[1] : 'javascript';
-                    const highlighted = highlightCode(String(children), language);
+                    const language = match ? match[1] : '';
+                    const highlighted = highlightCode(String(children).replace(/\n$/, ''), language);
                     
                     return (
                       <code 

@@ -89,16 +89,20 @@
 }
 
 /* Syntax highlighting classes */
-.vs-keyword { color: var(--vs-code-keyword); font-weight: 600; }
-.vs-string { color: var(--vs-code-string); }
-.vs-function { color: var(--vs-code-function); }
-.vs-number { color: var(--vs-code-number); }
-.vs-comment { color: var(--vs-code-comment); font-style: italic; }
-.vs-tag { color: var(--vs-code-tag); }
-.vs-attribute { color: var(--vs-code-attribute); }
-.vs-operator { color: var(--vs-code-operator); }
-.vs-class { color: var(--vs-code-class); }
-.vs-punctuation { color: var(--vs-code-operator); opacity: 0.8; }
+.vs-keyword, .token.keyword { color: var(--vs-code-keyword); font-weight: 600; }
+.vs-string, .token.string, .token.char { color: var(--vs-code-string); }
+.vs-function, .token.function, .token.function-name { color: var(--vs-code-function); }
+.vs-number, .token.number { color: var(--vs-code-number); }
+.vs-comment, .token.comment, .token.prolog, .token.doctype, .token.cdata { color: var(--vs-code-comment); font-style: italic; }
+.vs-tag, .token.tag { color: var(--vs-code-tag); }
+.vs-attribute, .token.attr-name, .token.selector, .token.property { color: var(--vs-code-attribute); }
+.token.attr-value { color: var(--vs-code-string); }
+.vs-operator, .token.operator, .token.entity, .token.url { color: var(--vs-code-operator); }
+.vs-class, .token.class-name, .token.builtin { color: var(--vs-code-class); }
+.vs-punctuation, .token.punctuation { color: var(--vs-code-operator); opacity: 0.8; }
+.token.boolean { color: var(--vs-code-keyword); }
+.token.variable, .token.constant { color: var(--vs-code-attribute); }
+.token.regex, .token.important { color: var(--vs-code-string); }
 
 /* Doodle Design Elements */
 .doodle-border {
